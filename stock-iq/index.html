@@ -17,14 +17,29 @@ const fields='f12,f13,f14,f2,f3,f5,f6,f8,f10,f20,f21';
 const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setProgress(t,p){$('progress').textContent=t;$('progressbar').style.width=Math.max(0,Math.min(100,p))+'%'}
-async function json(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function getUniverse(){
- let all=[],pages= Math.ceil(5500/100),total=0;
- for(let p=1;p<=pages;p++){
-  const u=api+'?pn='+p+'&pz=100&po=1&np=1&fltt=2&invt=2&fid=f6&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields='+fields;
-  const j=await json(u);const d=j.data;if(!d)break;total=d.total||total;all.push(...(d.diff||[]));
-  setProgress('读取全市场行情快照：'+all.length+' / '+(total||'…'),Math.min(25,p/pages*25));if(!d.diff?.length)break;
+async function json(url){
+ let last;
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+   const r=await fetch(url,{cache:'no-store',signal:controller.signal});clearTimeout(timer);
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const j=await r.json();if(!j||typeof j!=='object')throw Error('行情返回格式异常');
+   return j;
+  }catch(e){last=e;if(attempt<2)await sleep(700*(attempt+1))}
  }
+ throw Error('连续请求失败：'+(last?.message||last||'未知错误'));
+}
+async function getUniverse(){
+ const all=[],size=1000;let total=0,pages=6;
+ for(let p=1;p<=pages;p++){
+  const u=api+'?pn='+p+'&pz='+size+'&po=1&np=1&fltt=2&invt=2&fid=f6&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields='+fields;
+  const j=await json(u),d=j.data;if(!d)throw Error('全市场快照没有返回data字段');total=d.total||total;all.push(...(d.diff||[]));
+  if(p===1&&total)pages=Math.min(10,Math.ceil(total/size));
+  setProgress('读取全市场行情：'+all.length+' / '+(total||'…'),Math.min(25,p/pages*25));if(!d.diff?.length)break;
+  if(p<pages)await sleep(250);
+ }
+ if(!all.length)throw Error('全市场行情为空，请检查网络或数据接口');
  return all;
 }
 function normQuote(x){return {code:String(x.f12),market:Number(x.f13),name:String(x.f14||''),price:Number(x.f2),pct:Number(x.f3),volume:Number(x.f5),amount:Number(x.f6),turnover:Number(x.f8),vr:Number(x.f10),floatCap:Number(x.f21)}}
@@ -32,7 +47,8 @@ function secid(s){return s.market+'.'+s.code}
 function limitPct(s){if(s.code.startsWith('30')||s.code.startsWith('68'))return 19.5;if(s.code.startsWith('8')||s.code.startsWith('4'))return 29.5;return 9.5}
 async function getBars(s){
  const u='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid='+secid(s)+'&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57&klt=101&fqt=0&beg=0&end=20500101';
- const j=await json(u),a=j.data?.klines||[];return a.map(z=>{const v=z.split(',');return {date:v[0],open:+v[1],close:+v[2],high:+v[3],low:+v[4],volume:+v[5],amount:+v[6]}})
+ const j=await json(u),a=j.data?.klines||[];if(!a.length)throw Error('日K为空：'+s.code);
+ return a.map(z=>{const v=z.split(',');return {date:v[0],open:+v[1],close:+v[2],high:+v[3],low:+v[4],volume:+v[5],amount:+v[6]}})
 }
 function ema(a,n){const k=2/(n+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o}
 function evaluate(s,b){
@@ -56,10 +72,12 @@ async function run(){
   const raw=await getUniverse();$('universe').textContent=raw.length.toLocaleString('zh-CN');const min=Number($('capMin').value)*1e8,max=Number($('capMax').value)*1e8,limitMin=Number($('limitMin').value),retMax=Number($('retMax').value);
   let q=raw.map(normQuote).filter(s=>/^[036]\d{5}$/.test(s.code)&&s.name&&!s.name.includes('ST')&&s.floatCap>=min&&s.floatCap<=max&&s.price>0&&s.amount>1e7);
   q.sort((a,b)=>(b.amount||0)-(a.amount||0));q=q.slice(0,Number($('scanN').value));setProgress('完成快照初筛 '+q.length+' 只，开始历史K线复核…',27);
-  let done=0;for(let i=0;i<q.length;i+=5){const batch=q.slice(i,i+5);const got=await Promise.all(batch.map(async s=>{try{return evaluate(s,await getBars(s))}catch(e){return null}}));output.push(...got.filter(Boolean));done+=batch.length;setProgress('历史K线复核：'+done+' / '+q.length,27+done/q.length*68);await sleep(180)}
+  let done=0,apiFailures=0;for(let i=0;i<q.length;i+=3){const batch=q.slice(i,i+3);const got=await Promise.all(batch.map(async s=>{try{return evaluate(s,await getBars(s))}catch(e){apiFailures++;return null}}));output.push(...got.filter(Boolean));done+=batch.length;setProgress('历史K线复核：'+done+' / '+q.length+' · 请求失败 '+apiFailures,27+done/q.length*68);await sleep(350)}
   const valid=output.filter(s=>s.up>=limitMin&&s.ret20<=retMax&&s.noRecentChain&&s.spaced).sort((a,b)=>b.score-a.score);
   $('checked').textContent=output.length;$('picked').textContent=valid.length;$('asof').textContent='扫描时间 '+new Date().toLocaleString('zh-CN')+' · 快照及日K';
-  render(valid.slice(0,Number($('topN').value)));$('status').textContent='扫描完成';setProgress('扫描完成。已复核 '+output.length+' 只；符合硬条件 '+valid.length+' 只。',100);
+  render(valid.slice(0,Number($('topN').value)));$('status').textContent=apiFailures>q.length*.3?'部分数据异常':'扫描完成';
+  const msg='扫描完成。成功复核 '+output.length+' 只；请求失败 '+apiFailures+' 只；符合硬条件 '+valid.length+' 只。';
+  setProgress(apiFailures>q.length*.3?'数据不完整：'+msg+' 请稍后重试，结果仅供参考。':msg,100);
  }catch(e){$('status').textContent='数据源异常';setProgress('扫描中断：'+(e.message||e)+'。可能是行情接口跨域或网络限制。',0);$('results').innerHTML='<div class="empty">未能取得完整数据。请稍后重试；不会用模拟数据填充结果。</div>'}
  finally{busy=false;$('scan').disabled=false}
 }
