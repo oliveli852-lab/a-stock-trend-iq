@@ -39,10 +39,11 @@ function evaluate(s,b){
  if(b.length<100) return null;
  const c=b.map(x=>x.close),last=b.at(-1),e20=ema(c,20),e60=ema(c,60),f=ema(c,12),sl=ema(c,26),dif=f.map((v,i)=>v-sl[i]),sig=ema(dif,9),macd=(dif.at(-1)-sig.at(-1))*2;
  const recent20=b.slice(-20),ret20=(last.close/c.at(-21)-1)*100,avgVol=b.slice(-21,-1).reduce((a,x)=>a+x.volume,0)/20,vr=last.volume/Math.max(1,avgVol);
- const lim=limitPct(s),up=b.slice(-120).filter(x=>((x.close/x.open)-1)*100>=lim).length;
- const limitIdx=b.map((x,i)=>({x,i})).filter(o=>((o.x.close/o.x.open)-1)*100>=lim).map(o=>o.i).slice(-8);
+ const lim=limitPct(s),isLimit=b.map((x,i)=>i>0&&((x.close/b[i-1].close)-1)*100>=lim);
+ const up=isLimit.slice(-120).filter(Boolean).length;
+ const limitIdx=isLimit.map((v,i)=>v?i:-1).filter(i=>i>=0).slice(-8);
  const gaps=limitIdx.slice(1).map((v,i)=>v-limitIdx[i]);const spaced=gaps.length>0&&gaps.every(x=>x>=2&&x<=22);
- const noRecentChain=!b.slice(-5).every((x,i,a)=>i===0||((x.close/x.open)-1)*100<lim);
+ const recentFlags=isLimit.slice(-20);const noRecentChain=!recentFlags.some((v,i)=>v&&i>0&&recentFlags[i-1]);
  const maReclaim=last.close>e60.at(-1)&&b.at(-2).close<=e60.at(-2)*1.025;
  const above20=last.close>e20.at(-1),mid=e20.at(-1)>e60.at(-1),mom=macd>0;
  let score=0;score+=Math.min(25,up*6);score+=ret20<=15?Math.max(0,20-Math.max(0,ret20)*.8):0;score+=above20?10:0;score+=mid?12:0;score+=mom?8:0;score+=vr>=1.2&&vr<=4?10:vr>4?4:0;score+=maReclaim?10:0;score+=spaced?5:0;score=Math.round(Math.min(100,score));
