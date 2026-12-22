@@ -13,7 +13,7 @@
 const $=id=>document.getElementById(id);
 let code='sh000001',period='daily',bars=[],sdk=null,calc=null,sdkStatus='未初始化';
 const labels={'sh000001':'上证指数','sz399006':'创业板指','sh588000':'科创50ETF','sh510300':'沪深300ETF','sh512480':'半导体ETF','sz300059':'东方财富','sh600519':'贵州茅台'};
-function norm(v){v=(v||'').trim().toLowerCase().replace(/\\s/g,'');if(/^(sh|sz|bj)\\d{6}$/.test(v))return v;if(/^\\d{6}$/.test(v))return (v[0]==='6'||v[0]==='5'?'sh':v[0]==='4'||v[0]==='8'?'bj':'sz')+v;return v||'sh000001'}
+function norm(v){v=(v||'').trim().toLowerCase().replace(/\s/g,'');if(/^(sh|sz|bj)\d{6}$/.test(v))return v;if(/^\d{6}$/.test(v))return (v[0]==='6'||v[0]==='5'?'sh':v[0]==='4'||v[0]==='8'?'bj':'sz')+v;return v||'sh000001'}
 function sid(c){return (c.startsWith('sh')?'1.':'0.')+c.slice(2)}
 async function initMatureLib(){
  try{
