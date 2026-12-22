@@ -1,0 +1,12 @@
+{
+  "name": "Trend IQ · K线结构实验预览",
+  "short_name": "Trend IQ Preview",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Trend IQ K线结构研究实验预览版",
+  "icons": [{"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
