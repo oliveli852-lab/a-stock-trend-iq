@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="../icon.svg"><title>Stock IQ · A股智能选股</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#131e30;--line:#26364d;--muted:#91a2b9;--txt:#edf3fb;--green:#24c78a;--red:#ff6575;--blue:#67a7ff;--gold:#f5c76b}*{box-sizing:border-box}body{margin:0 auto;background:linear-gradient(#101b2d,#0b1220 360px);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 13px calc(26px + env(safe-area-inset-bottom));max-width:760px}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px}.brand{font-size:23px;font-weight:900;letter-spacing:.4px}.brand span{color:var(--blue)}.sub,.muted{color:var(--muted)}.sub{font-size:11px;margin-top:3px}.pill{font-size:11px;border:1px solid #315a76;color:#8dc4ff;padding:6px 9px;border-radius:20px}.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;margin:11px 0}.between{display:flex;align-items:center;justify-content:space-between;gap:8px}.small{font-size:12px}.muted{color:var(--muted)}button{border:0;border-radius:10px;padding:11px 14px;background:#2869b8;color:#fff;font-weight:750;font-size:13px}.secondary{background:#243750;color:#d6e4f5}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metricgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0d1828;border:1px solid #22334b;border-radius:12px;padding:10px}.metric b{display:block;font-size:19px;margin-top:5px}.metric label{font-size:10px;color:var(--muted)}.section{font-weight:800;margin-bottom:10px}.bar{height:7px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#397bd0,#54c7ac);width:0}.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.filters label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}.filters input,.filters select{width:100%;background:#0b1626;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font-size:14px}.stock{padding:12px 0;border-bottom:1px solid #26364d}.stock:last-child{border:0}.stockname{font-weight:800}.code{font-size:11px;color:var(--muted);margin-left:5px}.score{font-size:20px;font-weight:900;color:#8dc4ff}.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tag{font-size:10px;color:#b9cbe0;background:#203149;border-radius:20px;padding:4px 7px}.positive{color:var(--green)}.negative{color:var(--red)}.note{font-size:11px;line-height:1.65;color:var(--muted)}.progress{font-size:12px;color:#9dc8f7;margin-top:10px;line-height:1.5}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}footer{text-align:center;color:#71839c;font-size:11px;line-height:1.7;padding:14px 8px}a{color:#8dc4ff}
+</style></head><body>
+<header class="top"><div><div class="brand">STOCK <span>IQ</span></div><div class="sub">A股智能选股 · 潜伏机会扫描终端</div></div><div class="pill" id="status">待启动</div></header>
+<section class="panel"><div class="between"><div><div class="section">今日选股雷达</div><div class="small muted" id="asof">自动行情 · 等待扫描</div></div><button id="scan">开始扫描</button></div><div class="metricgrid"><div class="metric"><label>初筛股票</label><b id="universe">—</b></div><div class="metric"><label>历史复核</label><b id="checked">—</b></div><div class="metric"><label>最终候选</label><b id="picked">—</b></div></div><div class="bar"><i id="progressbar"></i></div><div class="progress" id="progress">扫描尚未开始。首次使用需要联网访问公开行情接口。</div></section>
+<section class="panel"><div class="section">筛选策略</div><div class="small muted">默认围绕“有历史攻击性、当前未过度启动、趋势结构改善”寻找候选。</div><div class="filters"><div><label>流通市值下限（亿元）</label><input id="capMin" type="number" value="20"></div><div><label>流通市值上限（亿元）</label><input id="capMax" type="number" value="200"></div><div><label>近120日涨停次数至少</label><input id="limitMin" type="number" value="3"></div><div><label>近20日涨幅上限（%）</label><input id="retMax" type="number" value="15"></div><div><label>最终显示数量</label><select id="topN"><option>10</option><option selected>15</option><option>20</option></select></div><div><label>历史复核上限</label><select id="scanN"><option>60</option><option selected>100</option><option>150</option></select></div></div><div class="controls"><button class="secondary" id="reset">恢复默认</button><button class="secondary" id="export">导出候选 CSV</button></div></section>
+<section class="panel"><div class="between"><div class="section">精选股票排名</div><span class="small muted" id="sortinfo">综合评分排序</span></div><div id="results" class="empty">扫描完成后显示真实行情候选，不展示虚构股票。</div></section>
+<section class="panel"><div class="section">评分构成</div><div class="small muted" style="line-height:1.8">历史攻击性（涨停频次与间隔）＋ 低位程度（近20日涨幅）＋ 趋势结构（EMA20/60、MACD）＋ 量能活跃度（量比）＋ 形态质量（60日线附近重新站回）。财务数据尚未接入，本版本不把财务质量伪装成已验证结果。</div></section>
+<section class="panel"><div class="section">数据与使用边界</div><div class="note">行情来源尝试东方财富公开行情接口。浏览器跨域、网络环境或上游接口策略可能导致不可用。为控制手机内存和请求量：先读取全市场快照，再按流通市值、成交活跃度缩小范围，最多对设定数量的股票拉取120根日K复核。未复核股票不会被当作合格候选。涨停判断采用主板/创业板/科创板常见涨幅阈值近似，ST、北交所及特殊上市状态需要进一步核验。分数是规则排序，不是胜率、收益概率或买卖指令。</div></section>
+<footer>Stock IQ 独立选股模块 · 与 Trend IQ 共用手机 PWA 技术框架。iPhone：Safari 打开本页面 → 分享 → 添加到主屏幕。</footer>
+<script>
+const $=id=>document.getElementById(id);let output=[],busy=false;
+const api='https://push2.eastmoney.com/api/qt/clist/get';
+const fields='f12,f13,f14,f2,f3,f5,f6,f8,f10,f20,f21';
+const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function setProgress(t,p){$('progress').textContent=t;$('progressbar').style.width=Math.max(0,Math.min(100,p))+'%'}
+async function json(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function getUniverse(){
+ let all=[],pages= Math.ceil(5500/100),total=0;
+ for(let p=1;p<=pages;p++){
+  const u=api+'?pn='+p+'&pz=100&po=1&np=1&fltt=2&invt=2&fid=f6&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields='+fields;
+  const j=await json(u);const d=j.data;if(!d)break;total=d.total||total;all.push(...(d.diff||[]));
+  setProgress('读取全市场行情快照：'+all.length+' / '+(total||'…'),Math.min(25,p/pages*25));if(!d.diff?.length)break;
+ }
+ return all;
+}
+function normQuote(x){return {code:String(x.f12),market:Number(x.f13),name:String(x.f14||''),price:Number(x.f2),pct:Number(x.f3),volume:Number(x.f5),amount:Number(x.f6),turnover:Number(x.f8),vr:Number(x.f10),floatCap:Number(x.f21)}}
+function secid(s){return s.market+'.'+s.code}
+function limitPct(s){if(s.code.startsWith('30')||s.code.startsWith('68'))return 19.5;if(s.code.startsWith('8')||s.code.startsWith('4'))return 29.5;return 9.5}
+async function getBars(s){
+ const u='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid='+secid(s)+'&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57&klt=101&fqt=0&beg=0&end=20500101';
+ const j=await json(u),a=j.data?.klines||[];return a.map(z=>{const v=z.split(',');return {date:v[0],open:+v[1],close:+v[2],high:+v[3],low:+v[4],volume:+v[5],amount:+v[6]}})
+}
+function ema(a,n){const k=2/(n+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o}
+function evaluate(s,b){
+ if(b.length<100) return null;
+ const c=b.map(x=>x.close),last=b.at(-1),e20=ema(c,20),e60=ema(c,60),f=ema(c,12),sl=ema(c,26),dif=f.map((v,i)=>v-sl[i]),sig=ema(dif,9),macd=(dif.at(-1)-sig.at(-1))*2;
+ const recent20=b.slice(-20),ret20=(last.close/c.at(-21)-1)*100,avgVol=b.slice(-21,-1).reduce((a,x)=>a+x.volume,0)/20,vr=last.volume/Math.max(1,avgVol);
+ const lim=limitPct(s),up=b.slice(-120).filter(x=>((x.close/x.open)-1)*100>=lim).length;
+ const limitIdx=b.map((x,i)=>({x,i})).filter(o=>((o.x.close/o.x.open)-1)*100>=lim).map(o=>o.i).slice(-8);
+ const gaps=limitIdx.slice(1).map((v,i)=>v-limitIdx[i]);const spaced=gaps.length>0&&gaps.every(x=>x>=2&&x<=22);
+ const noRecentChain=!b.slice(-5).every((x,i,a)=>i===0||((x.close/x.open)-1)*100<lim);
+ const maReclaim=last.close>e60.at(-1)&&b.at(-2).close<=e60.at(-2)*1.025;
+ const above20=last.close>e20.at(-1),mid=e20.at(-1)>e60.at(-1),mom=macd>0;
+ let score=0;score+=Math.min(25,up*6);score+=ret20<=15?Math.max(0,20-Math.max(0,ret20)*.8):0;score+=above20?10:0;score+=mid?12:0;score+=mom?8:0;score+=vr>=1.2&&vr<=4?10:vr>4?4:0;score+=maReclaim?10:0;score+=spaced?5:0;score=Math.round(Math.min(100,score));
+ const reasons=[];if(up>=3)reasons.push('120日涨停'+up+'次');if(ret20<=15)reasons.push('近20日涨幅'+fmt(ret20)+'%');if(above20)reasons.push('站上EMA20');if(mid)reasons.push('EMA20高于EMA60');if(mom)reasons.push('MACD偏强');if(vr>=1.2)reasons.push('量比'+fmt(vr));if(maReclaim)reasons.push('60日线附近收复');
+ return {...s,score,up,ret20,vr,maReclaim,spaced,noRecentChain,close:last.close,reasons,bars:b.length};
+}
+async function run(){
+ if(busy)return;busy=true;$('scan').disabled=true;$('status').textContent='扫描中';output=[];$('results').innerHTML='<div class="empty">正在扫描，请保持页面打开…</div>';
+ try{
+  const raw=await getUniverse();$('universe').textContent=raw.length.toLocaleString('zh-CN');const min=Number($('capMin').value)*1e8,max=Number($('capMax').value)*1e8,limitMin=Number($('limitMin').value),retMax=Number($('retMax').value);
+  let q=raw.map(normQuote).filter(s=>/^[036]\d{5}$/.test(s.code)&&s.name&&!s.name.includes('ST')&&s.floatCap>=min&&s.floatCap<=max&&s.price>0&&s.amount>1e7);
+  q.sort((a,b)=>(b.amount||0)-(a.amount||0));q=q.slice(0,Number($('scanN').value));setProgress('完成快照初筛 '+q.length+' 只，开始历史K线复核…',27);
+  let done=0;for(let i=0;i<q.length;i+=5){const batch=q.slice(i,i+5);const got=await Promise.all(batch.map(async s=>{try{return evaluate(s,await getBars(s))}catch(e){return null}}));output.push(...got.filter(Boolean));done+=batch.length;setProgress('历史K线复核：'+done+' / '+q.length,27+done/q.length*68);await sleep(180)}
+  const valid=output.filter(s=>s.up>=limitMin&&s.ret20<=retMax&&s.noRecentChain&&s.spaced).sort((a,b)=>b.score-a.score);
+  $('checked').textContent=output.length;$('picked').textContent=valid.length;$('asof').textContent='扫描时间 '+new Date().toLocaleString('zh-CN')+' · 快照及日K';
+  render(valid.slice(0,Number($('topN').value)));$('status').textContent='扫描完成';setProgress('扫描完成。已复核 '+output.length+' 只；符合硬条件 '+valid.length+' 只。',100);
+ }catch(e){$('status').textContent='数据源异常';setProgress('扫描中断：'+(e.message||e)+'。可能是行情接口跨域或网络限制。',0);$('results').innerHTML='<div class="empty">未能取得完整数据。请稍后重试；不会用模拟数据填充结果。</div>'}
+ finally{busy=false;$('scan').disabled=false}
+}
+function render(rows){
+ if(!rows.length){$('results').innerHTML='<div class="empty">本次复核没有股票同时满足全部条件。可调整筛选参数后重新扫描。</div>';return}
+ $('results').innerHTML=rows.map((s,i)=>'<div class="stock"><div class="between"><div><span class="stockname">'+(i+1)+'. '+esc(s.name)+'</span><span class="code">'+esc(s.code)+'</span></div><div class="score">'+s.score+'</div></div><div class="between small" style="margin-top:5px"><span>收盘参考 '+fmt(s.close)+' · 近20日 '+fmt(s.ret20)+'%</span><span class="'+(s.pct>=0?'positive':'negative')+'">当日 '+fmt(s.pct)+'%</span></div><div class="tags">'+s.reasons.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div></div>').join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('scan').onclick=run;$('reset').onclick=()=>{ $('capMin').value=20;$('capMax').value=200;$('limitMin').value=3;$('retMax').value=15;$('topN').value=15;$('scanN').value=100 };
+$('export').onclick=()=>{if(!output.length){alert('请先完成扫描');return}const rows=output.slice().sort((a,b)=>b.score-a.score),head=['代码','名称','评分','120日涨停次数','近20日涨幅%','量比','收盘价','流通市值元','符合间隔规则'];const csv=[head,...rows.map(s=>[s.code,s.name,s.score,s.up,fmt(s.ret20),fmt(s.vr),fmt(s.close),s.floatCap,s.spaced?'是':'否'])].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='StockIQ_选股结果.csv';a.click();URL.revokeObjectURL(a.href)};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
