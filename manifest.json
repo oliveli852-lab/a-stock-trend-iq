@@ -1,0 +1,19 @@
+{
+  "name": "Trend IQ · A股趋势智研",
+  "short_name": "Trend IQ",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "A股与ETF多周期趋势分析工具",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
