@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.svg"><title>Trend IQ · A股趋势智研</title><style>
 :root{color-scheme:dark;--bg:#0b1220;--p:#131e30;--line:#26364d;--muted:#91a2b9;--txt:#edf3fb;--green:#24c78a;--red:#ff6575;--blue:#67a7ff;--gold:#f5c76b}*{box-sizing:border-box}body{margin:0 auto;background:linear-gradient(#101b2d,#0b1220 340px);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));max-width:760px}header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.brand{font-weight:850;font-size:22px}.brand span{color:var(--blue)}.sub,.muted{color:var(--muted)}.sub{font-size:11px;margin-top:4px}.status{font-size:11px;color:var(--green);border:1px solid #245b4b;padding:6px 9px;border-radius:20px}.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.small{font-size:12px}.search{display:flex;gap:8px;margin-top:10px}.search input{min-width:0;flex:1;background:#0c1626;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:15px}.btn{background:#2b69bb;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:700}.chips{display:flex;gap:7px;overflow:auto;padding:10px 0 2px}.chip{white-space:nowrap;background:#1b2a40;border:1px solid var(--line);color:#c9d6e8;border-radius:20px;padding:7px 11px;font-size:12px}.chip.active{background:#204d7d;border-color:#438bd6;color:white}.hero{display:flex;justify-content:space-between;align-items:center}.symbol{font-size:19px;font-weight:800}.price{font-size:28px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}.change{font-weight:700;margin-top:3px}.score{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) var(--pct),#26364d 0);position:relative}.score:before{content:"";position:absolute;inset:7px;background:var(--p);border-radius:50%}.score b,.score small{z-index:1}.score b{font-size:27px}.score small{font-size:10px;color:var(--muted);margin-top:-24px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#0d1828;border:1px solid #22334b;border-radius:12px;padding:11px}.metric label{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:17px;margin-top:6px}.section-title{font-weight:750;margin-bottom:11px}.bar{height:8px;border-radius:9px;background:#27364a;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#397bd0,#54c7ac);border-radius:9px}.tabs{display:flex;background:#0c1626;padding:4px;border-radius:11px;gap:3px}.tab{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 4px;border-radius:8px}.tab.active{background:#263b59;color:white}canvas{width:100%;height:175px;display:block}.legend{display:flex;gap:12px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--blue)}.dot.orange{background:var(--gold)}.signal{padding:11px;border-radius:11px;background:#0d1828;margin-top:8px;line-height:1.6}.good{color:var(--green)}.bad{color:var(--red)}footer{text-align:center;color:#71839c;font-size:11px;line-height:1.6;padding:12px 8px}
-</style></head><body>
+.vp-tabs{display:flex;gap:6px;margin:8px 0 10px}.vp-tabs .tab{border:1px solid var(--line)}#vpChart{height:220px}.vp-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:9px}</style></head><body>
 <header><div><div class="brand">TREND <span>IQ</span></div><div class="sub">A股 · ETF 趋势分析终端</div></div><div class="status" id="net">自动数据源</div></header>
 <section class="panel"><div class="row between"><span class="small muted">输入证券代码 / 名称</span><span class="small muted" id="updated">等待数据</span></div><div class="search"><input id="code" value="sh000001" placeholder="如 600519 / 510300 / sh000001"><button class="btn" id="go">分析</button></div><div class="chips"><button class="chip active" data-code="sh000001">上证指数</button><button class="chip" data-code="sz399006">创业板指</button><button class="chip" data-code="sh588000">科创50ETF</button><button class="chip" data-code="sh510300">沪深300ETF</button><button class="chip" data-code="sh512480">半导体ETF</button></div></section>
 <section class="panel"><div class="hero"><div><div class="symbol" id="name">上证指数 <span class="muted small" id="codeLabel">sh000001</span></div><div class="price" id="price">—</div><div class="change muted" id="change">等待行情数据</div></div><div class="score" id="ring" style="--pct:0%"><b id="score">--</b><small>趋势评分</small></div></div><div class="row between small muted" style="margin-top:15px"><span id="trend">趋势判断：等待分析</span><span id="source">数据源：自动</span></div><div class="bar"><i id="scoreBar" style="width:0%"></i></div></section>
@@ -8,12 +8,13 @@
 <section class="panel"><div class="section-title">核心指标</div><div class="grid"><div class="metric"><label>EMA20 / EMA60</label><strong id="ema">—</strong></div><div class="metric"><label>RSI(14)</label><strong id="rsi">—</strong></div><div class="metric"><label>MACD</label><strong id="macd">—</strong></div><div class="metric"><label>成交量 / 20期均量</label><strong id="volume">—</strong></div><div class="metric"><label>ATR(14) 波动率</label><strong id="atr">—</strong></div><div class="metric"><label>近20期区间</label><strong id="range">—</strong></div></div></section>
 <section class="panel"><div class="section-title">关键价位</div><div class="grid"><div class="metric"><label>支撑参考</label><strong id="support">—</strong></div><div class="metric"><label>压力参考</label><strong id="resistance">—</strong></div></div><div class="signal" id="conclusion">载入行情后生成趋势结论。</div></section>
 <section class="panel"><div class="section-title">K线结构与风险研究 <span class="small muted">实验模块</span></div><div class="grid"><div class="metric"><label>结构趋势</label><strong id="stTrend">—</strong></div><div class="metric"><label>ATR(14)</label><strong id="stAtr">—</strong></div><div class="metric"><label>结构支撑 / 压力</label><strong id="stLevels">—</strong></div><div class="metric"><label>已确认拐点</label><strong id="stPivots">—</strong></div></div><div class="signal" id="stPatterns">等待结构分析。</div><div class="signal" id="stRisk">风险计划将在取得足够K线后显示。</div><div class="signal" id="stRange">波动区间将在取得足够K线后显示。</div><div class="small muted">独立浏览器计算模块；拐点只在右侧确认K线出现后标记。波动区间为历史波动率近似，未经样本外校准，不是涨跌预测。</div></section>
-<section class="panel"><div class="section-title">观察清单</div><div class="small muted">点击切换分析</div><div class="chips"><button class="chip" data-code="sh000001">上证指数</button><button class="chip" data-code="sz399006">创业板指</button><button class="chip" data-code="sh588000">科创50ETF</button><button class="chip" data-code="sh510300">沪深300ETF</button><button class="chip" data-code="sh512480">半导体ETF</button><button class="chip" data-code="sz300059">东方财富</button><button class="chip" data-code="sh600519">贵州茅台</button></div></section>
+<section class="panel" id="shortPanel"><div class="row between"><div class="section-title" style="margin:0">短期K线 · 量价资金行为观察</div><span class="small muted" id="vpStatus">等待短线行情</span></div><div class="vp-tabs"><button class="tab active" data-vp-period="5">5分钟</button><button class="tab" data-vp-period="15">15分钟</button><button class="tab" data-vp-period="30">30分钟</button><button class="tab" data-vp-period="60">60分钟</button><button class="btn" id="vpRefresh" style="padding:8px 11px">刷新</button></div><canvas id="vpChart" width="700" height="260"></canvas><div class="legend"><span><i class="dot"></i>红色K线：收涨</span><span><i class="dot orange"></i>绿色K线：收跌</span><span>下方柱体：成交量</span></div><div class="grid" style="margin-top:10px"><div class="metric"><label>当前K线涨跌</label><strong id="vpChange">—</strong></div><div class="metric"><label>近3根K线涨跌</label><strong id="vpChange3">—</strong></div><div class="metric"><label>成交量 / 前20根均量</label><strong id="vpVol">—</strong></div><div class="metric"><label>成交额 / 前20根均额</label><strong id="vpAmt">—</strong></div><div class="metric"><label>近5根收盘位置代理</label><strong id="vpPressure">—</strong></div><div class="metric"><label>量价状态</label><strong id="vpLabel">—</strong></div></div><div class="signal" id="vpConclusion">获取短周期行情后，分析量价关系。</div><div class="vp-note">说明：成交量放大、价格推进、收盘位置及OBV方向用于推测资金活跃度，不是真实主动买卖盘或机构净流入。短周期数据可能延迟，当前未走完的K线会变化。</div></section><section class="panel"><div class="section-title">观察清单</div><div class="small muted">点击切换分析</div><div class="chips"><button class="chip" data-code="sh000001">上证指数</button><button class="chip" data-code="sz399006">创业板指</button><button class="chip" data-code="sh588000">科创50ETF</button><button class="chip" data-code="sh510300">沪深300ETF</button><button class="chip" data-code="sh512480">半导体ETF</button><button class="chip" data-code="sz300059">东方财富</button><button class="chip" data-code="sh600519">贵州茅台</button></div></section>
 <footer>Trend IQ 为行情研究与辅助决策工具，不构成投资建议。公开行情接口可能延迟或不可用；评分是技术指标规则化汇总，不代表收益概率。首次打开需联网；iPhone 用 Safari「分享」→「添加到主屏幕」安装。</footer>
 <script type="module">
 import { analyzeStructure } from './structure-engine.js';
+import { analyzeVolumePrice } from './volume-price-engine.js';
 const $=id=>document.getElementById(id);
-let code='sh000001',period='daily',bars=[],sdk=null,calc=null,sdkStatus='未初始化';
+let code='sh000001',period='daily',bars=[],sdk=null,calc=null,sdkStatus='未初始化',shortPeriod=5,shortBars=[],shortSeq=0;
 const labels={'sh000001':'上证指数','sz399006':'创业板指','sh588000':'科创50ETF','sh510300':'沪深300ETF','sh512480':'半导体ETF','sz300059':'东方财富','sh600519':'贵州茅台'};
 function norm(v){v=(v||'').trim().toLowerCase().replace(/\s/g,'');if(/^(sh|sz|bj)\d{6}$/.test(v))return v;if(/^\d{6}$/.test(v))return (v[0]==='6'||v[0]==='5'?'sh':v[0]==='4'||v[0]==='8'?'bj':'sz')+v;return v||'sh000001'}
 function sid(c){return (c.startsWith('sh')?'1.':'0.')+c.slice(2)}
@@ -40,9 +41,61 @@ async function load(){
  for(let [n,fn] of sources)try{
   let d=await fn(code);bars=d.rows;
   $('name').childNodes[0].textContent=d.name+' ';$('source').textContent='数据源：'+n;$('net').textContent='行情已连接';$('updated').textContent='更新 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-  analyze();return;
+  analyze();loadShortTerm();return;
  }catch(e){errors.push(n+': '+(e.message||'失败'))}
  $('net').textContent='行情不可用';$('updated').textContent='获取失败';$('conclusion').textContent='暂时无法连接行情接口。请检查网络、代码或稍后重试。'+errors.join('；');
+}
+async function loadShortTerm(){
+ const seq=++shortSeq, c=norm($('code').value);
+ $('vpStatus').textContent='正在获取 '+shortPeriod+'分钟K线…';
+ $('vpConclusion').textContent='正在读取短周期行情。';
+ try{
+  const u='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid='+sid(c)+'&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt='+shortPeriod+'&fqt=1&beg=0&end=20500101&lmt=240';
+  const response=await fetch(u);
+  if(!response.ok)throw Error('行情接口响应异常');
+  const json=await response.json(), rows=json.data?.klines||[];
+  if(!rows.length)throw Error('当前标的暂无可用分钟K线');
+  if(seq!==shortSeq)return;
+  shortBars=rows.map(s=>{const a=s.split(',');return {date:a[0],open:+a[1],close:+a[2],high:+a[3],low:+a[4],volume:+a[5],amount:+a[6]};});
+  const result=analyzeVolumePrice(shortBars);
+  $('vpStatus').textContent='东方财富分钟线 · '+shortBars.at(-1).date;
+  if(result.status!=='OK'){
+   $('vpConclusion').textContent=result.message;$('vpLabel').textContent='数据不足';return;
+  }
+  const pct=x=>(x>0?'+':'')+x.toFixed(2)+'%';
+  $('vpChange').textContent=pct(result.change1);
+  $('vpChange').className=result.change1>0?'good':result.change1<0?'bad':'';
+  $('vpChange3').textContent=pct(result.change3);
+  $('vpVol').textContent=result.volumeRatio===null?'—':result.volumeRatio.toFixed(2)+' 倍';
+  $('vpAmt').textContent=result.amountRatio===null?'—':result.amountRatio.toFixed(2)+' 倍';
+  $('vpPressure').textContent=(result.pressureProxy>0?'+':'')+result.pressureProxy.toFixed(2);
+  $('vpLabel').textContent=result.label;
+  $('vpConclusion').textContent=result.detail+' '+result.disclaimer;
+  drawShortChart(shortBars);
+ }catch(error){
+  if(seq!==shortSeq)return;
+  $('vpStatus').textContent='分钟行情暂不可用';
+  $('vpConclusion').textContent='未能取得分钟K线：'+(error.message||'网络或数据源异常')+'。不会用日线数据冒充短周期资金信号。';
+  $('vpLabel').textContent='无有效数据';
+ }
+}
+function drawShortChart(data){
+ const canvas=$('vpChart'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const rows=data.slice(-70),n=rows.length;if(!n)return;
+ const hi=Math.max(...rows.map(x=>x.high)),lo=Math.min(...rows.map(x=>x.low)),maxVol=Math.max(1,...rows.map(x=>x.volume));
+ const top=10,priceBottom=174,volTop=190,volBottom=250,slot=w/n,candle=Math.max(2,Math.min(9,slot*.58));
+ const y=v=>priceBottom-(v-lo)/(hi-lo||1)*(priceBottom-top);
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26364d';ctx.lineWidth=1;
+ for(let k=1;k<4;k++){const yy=top+k*(priceBottom-top)/4;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+ rows.forEach((b,i)=>{
+  const x=(i+.5)*slot,up=b.close>=b.open,color=up?'#ff6575':'#24c78a';
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y(b.high));ctx.lineTo(x,y(b.low));ctx.stroke();
+  const y1=y(Math.max(b.open,b.close)),y2=y(Math.min(b.open,b.close));
+  ctx.fillRect(x-candle/2,y1,candle,Math.max(1,y2-y1));
+  const vh=b.volume/maxVol*(volBottom-volTop);
+  ctx.globalAlpha=.72;ctx.fillRect(x-candle/2,volBottom-vh,candle,vh);ctx.globalAlpha=1;
+ });
+ ctx.fillStyle='#91a2b9';ctx.font='11px sans-serif';ctx.fillText('价格',5,12);ctx.fillText('成交量',5,volTop-5);
 }
 function ema(a,n){let k=2/(n+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o}
 function rsiFallback(a,n=14){if(a.length<n+1)return 50;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
@@ -65,7 +118,7 @@ function analyze(){
  $('conclusion').textContent=[sc>=70?'中短期技术结构偏强。':sc>=55?'趋势略偏多，但优势尚不突出。':sc>=45?'多空信号交错，暂以震荡看待。':'趋势结构偏弱，注意控制风险。',last.close>e20?'收盘在EMA20上方。':'收盘在EMA20下方，短期承压。',e20>e60?'EMA20高于EMA60，中期趋势向上。':'EMA20低于EMA60，中期趋势未转强。',rr>=70?'RSI偏热，追涨需谨慎。':rr<=30?'RSI偏弱，等待止跌确认。':'RSI未处明显极端区。','成交量为近20周期均量的'+fmt(vr)+'倍；支撑/压力是近20周期高低点参考。','指标计算：'+(calc?'Stock SDK':'内置备用算法')].join(' ');draw(c,ema(c,20));
 }
 function draw(c,e){let cv=$('chart'),x=cv.getContext('2d'),w=cv.width,h=cv.height,n=Math.min(100,c.length),v=c.slice(-n),a=e.slice(-n),mn=Math.min(...v)*.985,mx=Math.max(...v)*1.015,X=i=>i/(n-1)*w,Y=z=>h-12-(z-mn)/(mx-mn||1)*(h-24);x.clearRect(0,0,w,h);x.strokeStyle='#26364d';for(let k=1;k<4;k++){x.beginPath();x.moveTo(0,k*h/4);x.lineTo(w,k*h/4);x.stroke()}for(let [arr,color] of [[v,'#67a7ff'],[a,'#f5c76b']]){x.strokeStyle=color;x.lineWidth=2;x.beginPath();arr.forEach((z,i)=>i?x.lineTo(X(i),Y(z)):x.moveTo(X(i),Y(z)));x.stroke()}}
-$('go').onclick=load;$('code').addEventListener('keydown',e=>{if(e.key==='Enter')load()});document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.code;load()});document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(t=>t.classList.toggle('active',t===b));load()});
+$('go').onclick=load;$('vpRefresh').onclick=loadShortTerm;document.querySelectorAll('[data-vp-period]').forEach(b=>b.onclick=()=>{shortPeriod=Number(b.dataset.vpPeriod);document.querySelectorAll('[data-vp-period]').forEach(t=>t.classList.toggle('active',t===b));loadShortTerm();});$('code').addEventListener('keydown',e=>{if(e.key==='Enter')load()});document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.code;load()});document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(t=>t.classList.toggle('active',t===b));load()});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 initMatureLib().then(ok=>{if(ok)$('net').textContent='成熟分析库已就绪';load()}).catch(load);
 </script></body></html>
