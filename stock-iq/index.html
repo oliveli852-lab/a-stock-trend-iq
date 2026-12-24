@@ -5,9 +5,9 @@
 </style></head><body>
 <header class="top"><div><div class="brand">STOCK <span>IQ</span></div><div class="sub">A股智能选股 · 潜伏机会扫描终端</div></div><div class="pill" id="status">待启动</div></header>
 <section class="panel"><div class="between"><div><div class="section">今日选股雷达</div><div class="small muted" id="asof">自动行情 · 等待扫描</div></div><button id="scan">开始扫描</button></div><div class="metricgrid"><div class="metric"><label>初筛股票</label><b id="universe">—</b></div><div class="metric"><label>历史复核</label><b id="checked">—</b></div><div class="metric"><label>最终候选</label><b id="picked">—</b></div></div><div class="bar"><i id="progressbar"></i></div><div class="progress" id="progress">扫描尚未开始。首次使用需要联网访问公开行情接口。</div></section>
-<section class="panel"><div class="section">筛选策略</div><div class="small muted">默认围绕“有历史攻击性、当前未过度启动、趋势结构改善”寻找候选。</div><div class="filters"><div><label>流通市值下限（亿元）</label><input id="capMin" type="number" value="20"></div><div><label>流通市值上限（亿元）</label><input id="capMax" type="number" value="200"></div><div><label>近120日涨停次数至少</label><input id="limitMin" type="number" value="3"></div><div><label>近20日涨幅上限（%）</label><input id="retMax" type="number" value="15"></div><div><label>最终显示数量</label><select id="topN"><option>10</option><option selected>15</option><option>20</option></select></div><div><label>历史复核上限</label><select id="scanN"><option>60</option><option selected>100</option><option>150</option></select></div></div><div class="controls"><button class="secondary" id="reset">恢复默认</button><button class="secondary" id="export">导出候选 CSV</button></div></section>
+<section class="panel"><div class="section">筛选策略</div><div class="small muted">默认寻找“有历史活跃度、当前尚未过度启动、趋势结构改善”的候选；近60个交易日出现连续2板及以上的股票直接剔除。</div><div class="filters"><div><label>流通市值下限（亿元）</label><input id="capMin" type="number" value="20"></div><div><label>流通市值上限（亿元）</label><input id="capMax" type="number" value="200"></div><div><label>近120日涨停次数至少</label><input id="limitMin" type="number" value="3"></div><div><label>近20日涨幅上限（%）</label><input id="retMax" type="number" value="15"></div><div><label>最终显示数量</label><select id="topN"><option>10</option><option selected>15</option><option>20</option></select></div><div><label>历史复核上限</label><select id="scanN"><option>60</option><option selected>100</option><option>150</option></select></div></div><div class="controls"><button class="secondary" id="reset">恢复默认</button><button class="secondary" id="export">导出候选 CSV</button></div></section>
 <section class="panel"><div class="between"><div class="section">精选股票排名</div><span class="small muted" id="sortinfo">综合评分排序</span></div><div id="results" class="empty">扫描完成后显示真实行情候选，不展示虚构股票。</div></section>
-<section class="panel"><div class="section">评分构成</div><div class="small muted" style="line-height:1.8">历史攻击性（涨停频次与间隔）＋ 低位程度（近20日涨幅）＋ 趋势结构（EMA20/60、MACD）＋ 量能活跃度（量比）＋ 形态质量（60日线附近重新站回）。财务数据尚未接入，本版本不把财务质量伪装成已验证结果。</div></section>
+<section class="panel"><div class="section">评分构成</div><div class="small muted" style="line-height:1.8">历史活跃度（120日涨停频次与间隔）＋ 低位程度（近20日涨幅）＋ 趋势结构（EMA20/60、MACD）＋ 量能活跃度（量比）＋ 形态质量（60日线附近重新站回）。硬过滤：近60个交易日只要出现连续2板及以上，即使之后开板回落也剔除；近20日涨幅仍受上限约束。财务数据尚未接入，本版本不把财务质量伪装成已验证结果。</div></section>
 <section class="panel"><div class="section">数据与使用边界</div><div class="note">行情来源尝试东方财富公开行情接口。浏览器跨域、网络环境或上游接口策略可能导致不可用。为控制手机内存和请求量：先读取全市场快照，再按流通市值、成交活跃度缩小范围，最多对设定数量的股票拉取120根日K复核。未复核股票不会被当作合格候选。涨停判断采用主板/创业板/科创板常见涨幅阈值近似，ST、北交所及特殊上市状态需要进一步核验。分数是规则排序，不是胜率、收益概率或买卖指令。</div></section>
 <footer>Stock IQ 独立选股模块 · 与 Trend IQ 共用手机 PWA 技术框架。iPhone：Safari 打开本页面 → 分享 → 添加到主屏幕。</footer>
 <script>
@@ -59,12 +59,12 @@ function evaluate(s,b){
  const up=isLimit.slice(-120).filter(Boolean).length;
  const limitIdx=isLimit.map((v,i)=>v?i:-1).filter(i=>i>=0).slice(-8);
  const gaps=limitIdx.slice(1).map((v,i)=>v-limitIdx[i]);const spaced=gaps.length>0&&gaps.every(x=>x>=2&&x<=22);
- const recentFlags=isLimit.slice(-20);const noRecentChain=!recentFlags.some((v,i)=>v&&i>0&&recentFlags[i-1]);
+ const recentFlags=isLimit.slice(-60);let maxChain60=0,chainNow=0;for(const flag of recentFlags){chainNow=flag?chainNow+1:0;maxChain60=Math.max(maxChain60,chainNow)}const noRecentChain=maxChain60<2;
  const maReclaim=last.close>e60.at(-1)&&b.at(-2).close<=e60.at(-2)*1.025;
  const above20=last.close>e20.at(-1),mid=e20.at(-1)>e60.at(-1),mom=macd>0;
  let score=0;score+=Math.min(25,up*6);score+=ret20<=15?Math.max(0,20-Math.max(0,ret20)*.8):0;score+=above20?10:0;score+=mid?12:0;score+=mom?8:0;score+=vr>=1.2&&vr<=4?10:vr>4?4:0;score+=maReclaim?10:0;score+=spaced?5:0;score=Math.round(Math.min(100,score));
  const reasons=[];if(up>=3)reasons.push('120日涨停'+up+'次');if(ret20<=15)reasons.push('近20日涨幅'+fmt(ret20)+'%');if(above20)reasons.push('站上EMA20');if(mid)reasons.push('EMA20高于EMA60');if(mom)reasons.push('MACD偏强');if(vr>=1.2)reasons.push('量比'+fmt(vr));if(maReclaim)reasons.push('60日线附近收复');
- return {...s,score,up,ret20,vr,maReclaim,spaced,noRecentChain,close:last.close,reasons,bars:b.length};
+ return {...s,score,up,ret20,vr,maReclaim,spaced,noRecentChain,maxChain60,close:last.close,reasons,bars:b.length};
 }
 async function run(){
  if(busy)return;busy=true;$('scan').disabled=true;$('status').textContent='扫描中';output=[];$('results').innerHTML='<div class="empty">正在扫描，请保持页面打开…</div>';
@@ -87,6 +87,6 @@ function render(rows){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('scan').onclick=run;$('reset').onclick=()=>{ $('capMin').value=20;$('capMax').value=200;$('limitMin').value=3;$('retMax').value=15;$('topN').value=15;$('scanN').value=100 };
-$('export').onclick=()=>{if(!output.length){alert('请先完成扫描');return}const rows=output.slice().sort((a,b)=>b.score-a.score),head=['代码','名称','评分','120日涨停次数','近20日涨幅%','量比','收盘价','流通市值元','符合间隔规则'];const csv=[head,...rows.map(s=>[s.code,s.name,s.score,s.up,fmt(s.ret20),fmt(s.vr),fmt(s.close),s.floatCap,s.spaced?'是':'否'])].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='StockIQ_选股结果.csv';a.click();URL.revokeObjectURL(a.href)};
+$('export').onclick=()=>{if(!output.length){alert('请先完成扫描');return}const rows=output.slice().sort((a,b)=>b.score-a.score),head=['代码','名称','评分','120日涨停次数','近20日涨幅%','量比','收盘价','流通市值元','符合间隔规则'];const csv=[head,...rows.map(s=>[s.code,s.name,s.score,s.up,fmt(s.ret20),s.maxChain60,fmt(s.vr),fmt(s.close),s.floatCap,s.spaced?'是':'否'])].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='StockIQ_选股结果.csv';a.click();URL.revokeObjectURL(a.href)};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
